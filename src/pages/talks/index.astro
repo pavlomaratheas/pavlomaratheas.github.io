@@ -1,0 +1,30 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getTalks, formatDate, profile } from '../../lib/data';
+const talks = await getTalks();
+---
+<Base title="Talks" description={`Talks and slides by ${profile.name}.`}>
+  <div class="wrap page">
+    <div class="page-head"><h1>Talks</h1><p>Slides from my presentations. Each talk has its own page, which you can read here or download as a PDF.</p></div>
+    {talks.length ? (
+      <ul class="rows">
+        {talks.map((t) => (
+          <li>
+            <p class="soft">{formatDate(t.date)}</p>
+            <div><h2><a href={`/talks/${t.slug}/`}>{t.title}</a></h2>
+              {(t.event || t.location) && <p>{[t.event, t.location].filter(Boolean).join(', ')}</p>}
+              {t.description && <p class="soft">{t.description}</p>}</div>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <div class="empty"><h2>The first slides are on their way</h2><p>I started my PhD in December 2026 and will add each presentation here after I give it. Until then, you can read about <a href="/projects/">my projects</a>.</p></div>
+    )}
+  </div>
+</Base>
+<style>
+  .rows > li { display: grid; grid-template-columns: 11rem 1fr; gap: 0.4rem 2.5rem; padding-block: 1.6rem; }
+  h2 { font-size: 1.45rem; margin-bottom: 0.35rem; }
+  .empty h2 { margin: 0; }
+  @media (max-width: 48rem) { .rows > li { grid-template-columns: 1fr; } }
+</style>

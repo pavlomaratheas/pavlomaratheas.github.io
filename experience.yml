@@ -1,0 +1,27 @@
+# One block per role, newest first.
+- role: Marie Skłodowska-Curie researcher
+  place: Transilvania University of Brașov
+  detail: In collaboration with Siemens
+  location: Brașov, Romania
+  years: Dec 2026 – present
+  points:
+    - PhD project on multimodal AI foundation modelling of thrombosis data.
+    - One of 18 doctoral candidates in ThromboRisk, a Marie Skłodowska-Curie doctoral network funded by the European Union.
+
+- role: AI research intern
+  place: Medis Medical Imaging
+  location: Leiden, Netherlands
+  years: Oct 2025 – Apr 2026
+  points:
+    - Retrained a production segmentation model for cardiac cine MRI and moved it from TensorFlow to PyTorch.
+    - Developed a cardiac CT segmentation pipeline with very few annotations, using histogram matching and two-stage transfer learning. It reached a Dice score of 0.946 on the left ventricular endocardium and was integrated into a Medis demo.
+    - Built a multi-task pipeline for T1, T2 and T2* mapping that combines segmentation with the detection of AHA reference points, comparing U-Net, DenseU-Net, ResU-Net50 and UNETR.
+
+- role: Biotechnology AI tutor
+  place: Mindrift
+  detail: Freelance
+  location: Italy
+  years: Apr 2025 – Dec 2025
+  points:
+    - Evaluated and improved AI-generated answers on biotechnology topics.
+    - Reviewed content for technical accuracy, reasoning and clarity.

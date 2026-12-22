@@ -1,0 +1,31 @@
+# Text shown on the home page. Edit it and commit: the site updates by itself.
+name: Paolo Maratheas
+title: Biomedical engineer and Marie Skłodowska-Curie researcher
+intro: >-
+  I build AI models that read medical images. At Transilvania University of Brașov,
+  in collaboration with Siemens, I work on multimodal foundation models for thrombosis
+  data within the European ThromboRisk network.
+
+email: pavlomaratheas@gmail.com
+github: https://github.com/pavlomaratheas
+linkedin: https://www.linkedin.com/in/paolo-maratheas-46aaa335b
+cv: /Paolo_Maratheas_CV.pdf
+
+interests:
+  - title: Multimodal foundation models
+    text: One model that learns from very different kinds of thrombosis data. This is the topic of my PhD.
+  - title: Cardiac image segmentation
+    text: Outlining the heart chambers in MRI and CT, including when few annotated scans exist.
+  - title: Quantitative MRI
+    text: Automated analysis of T1, T2 and T2* maps to characterise heart tissue.
+
+education:
+  - degree: MSc, Bioengineering of Innovation Technologies for Diagnostic and Therapy
+    place: University of Bologna, Cesena
+    years: 2023 – 2026
+  - degree: Erasmus exchange
+    place: Polytechnic Institute of Bragança
+    years: 2022 – 2023
+  - degree: BSc, Medical Systems Engineering
+    place: Polytechnic of Bari
+    years: 2020 – 2023

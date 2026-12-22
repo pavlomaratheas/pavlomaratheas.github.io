@@ -1,0 +1,14 @@
+---
+const { kind } = Astro.props;
+---
+<svg viewBox="0 0 320 180" aria-hidden="true" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+  {kind === 'heart' && <g><path class="b" d="M140 43C92 42 66 72 70 104c3 22 20 36 44 38-9-18-12-34-9-52 3-20 15-36 35-47Z" /><circle class="a" cx="180" cy="92" r="54" /><circle class="c" cx="180" cy="92" r="32" /><path class="d" d="M180 38v22M180 124v22M133 65l19 11M208 108l19 11M133 119l19-11M208 76l19-11" /></g>}
+  {kind === 'decay' && <g><path class="d" d="M44 28v122h236" /><path class="a" d="M44 44c14 0 20 18 30 46 12 34 26 50 60 54 40 4 90 4 140 4" /><path class="b" d="M44 116c20 10 34 14 52 4 34-20 50-62 178-68" /></g>}
+  {kind === 'pulses' && <g><path class="d" d="M40 46h36V26h44v20h64V26h44v20h52" /><path class="a" d="M40 80h36c4 0 5 74 9 74s7-70 22-72l13-2h64" /><path class="b" d="M184 80c4 0 5 44 9 44s7-41 20-43l15-1h52" /></g>}
+  {kind === 'arm' && <g><path class="d" d="M36 152h248M222 152v-26h44v26M60 152v-14h52v14" /><path class="b" d="M160 152v-34M160 118l-24-54 62-26" /><circle class="b fill" cx="160" cy="118" r="6" /><circle class="b fill" cx="136" cy="64" r="6" /><path class="a" stroke-dasharray="2 9" d="M86 122C96 40 214 6 244 112" /><path class="b" d="M198 38l14 6M198 38l8-12" /></g>}
+</svg>
+<style>
+  svg { display: block; width: 100%; background: var(--tint); border-radius: 0.75rem; }
+  .a { stroke: var(--mark); } .b { stroke: var(--accent); } .c { stroke: var(--ink); } .d { stroke: var(--soft); opacity: 0.55; }
+  .fill { fill: var(--tint); }
+</style>

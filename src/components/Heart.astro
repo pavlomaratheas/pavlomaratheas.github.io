@@ -1,0 +1,25 @@
+<figure class="heart">
+  <canvas width="768" height="768" role="img" aria-label="Animated drawing of a beating heart in cross-section, with the left and right ventricle outlined"></canvas>
+  <div class="controls">
+    <label class="slice"><span>Base</span><input type="range" min="0" max="100" value="22" aria-label="Slice position, from the base to the apex of the heart" /><span>Apex</span></label>
+    <label class="check"><input type="checkbox" checked /> Segmentation</label>
+    <button type="button">Pause</button>
+  </div>
+  <figcaption>Drag to move through the heart. This is a drawing I use to show what segmentation means, not a patient scan.</figcaption>
+</figure>
+<script>
+  import { startHeart } from '../scripts/heart';
+  document.querySelectorAll<HTMLElement>('.heart').forEach(startHeart);
+</script>
+<style>
+  .heart { margin: 0; }
+  canvas { display: block; width: 100%; aspect-ratio: 1; background: #0b0b0d; border-radius: 0.75rem; }
+  .controls { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem 1.5rem; margin-top: 0.75rem; }
+  .slice { display: flex; align-items: center; gap: 0.7rem; flex: 1 1 14rem; }
+  .slice input { flex: 1; min-width: 0; height: 2.75rem; }
+  input { accent-color: var(--accent); }
+  .check { display: flex; align-items: center; gap: 0.5rem; min-height: 2.75rem; cursor: pointer; }
+  .check input { width: 1.15rem; height: 1.15rem; }
+  button { background: none; border: 0; color: var(--accent); font: 500 1rem var(--body); min-height: 2.75rem; min-width: 3.6rem; cursor: pointer; text-align: left; padding: 0; }
+  figcaption { color: var(--soft); font-size: 0.92rem; margin-top: 0.35rem; }
+</style>

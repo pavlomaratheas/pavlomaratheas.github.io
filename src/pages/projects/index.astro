@@ -1,0 +1,11 @@
+---
+import Base from '../../layouts/Base.astro';
+import ProjectGrid from '../../components/ProjectGrid.astro';
+import { getProjects, profile } from '../../lib/data';
+---
+<Base title="Projects" description={`Projects by ${profile.name} in medical imaging and biomedical modelling.`}>
+  <div class="wrap page">
+    <div class="page-head"><h1>Projects</h1><p>Medical imaging, physiological modelling and robotics. More code is on <a href={profile.github}>my GitHub</a>.</p></div>
+    <ProjectGrid projects={await getProjects()} />
+  </div>
+</Base>

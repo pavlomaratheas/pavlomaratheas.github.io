@@ -1,0 +1,29 @@
+---
+import Base from '../layouts/Base.astro';
+import { experience, profile } from '../lib/data';
+---
+<Base title="Experience" description={`Research and professional experience of ${profile.name}.`}>
+  <div class="wrap page">
+    <div class="page-head"><h1>Experience</h1><p>My work in AI for medical imaging and biotechnology. The full history is in <a href={profile.cv}>my CV</a>.</p></div>
+    <ol class="rows">
+      {experience.map((e) => (
+        <li>
+          <div class="when"><p>{e.years}</p><p class="soft">{e.location}</p></div>
+          <div class="what">
+            <h2>{e.role}</h2>
+            <p class="place">{e.place}</p>
+            {e.detail && <p class="soft">{e.detail}</p>}
+            <ul>{e.points.map((t) => <li>{t}</li>)}</ul>
+          </div>
+        </li>
+      ))}
+    </ol>
+  </div>
+</Base>
+<style>
+  .rows > li { display: grid; grid-template-columns: 14rem 1fr; gap: 0.75rem 2.5rem; padding-block: 2.25rem; }
+  .place { font: 500 1.2rem var(--display); color: var(--accent); margin-top: 0.4rem; }
+  .what ul { margin: 1.1rem 0 0; padding-left: 1.2rem; display: grid; gap: 0.6rem; max-width: 42rem; }
+  .when p:first-child { font-weight: 500; }
+  @media (max-width: 48rem) { .rows > li { grid-template-columns: 1fr; } .when { display: flex; gap: 1.25rem; flex-wrap: wrap; } }
+</style>

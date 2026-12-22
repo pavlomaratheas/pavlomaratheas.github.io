@@ -1,0 +1,16 @@
+---
+import 'katex/dist/katex.min.css';
+const { back, backLabel, title, description, meta = [] } = Astro.props;
+---
+<article class="wrap page">
+  <p><a href={back}>{backLabel}</a></p>
+  <h1>{title}</h1>
+  {description && <p class="lead">{description}</p>}
+  {meta.length > 0 && <ul class="tags">{meta.map((m) => <li>{m}</li>)}</ul>}
+  <slot />
+</article>
+<style>
+  h1 { font-size: clamp(2rem, 5vw, 3.1rem); max-width: 50rem; margin-top: 1rem; }
+  .lead { font-size: 1.2rem; color: var(--soft); max-width: 42rem; margin-top: 1rem; }
+  .tags { margin: 1rem 0 2.5rem; }
+</style>

@@ -1,0 +1,74 @@
+---
+import { Image } from 'astro:assets';
+import Base from '../layouts/Base.astro';
+import Heart from '../components/Heart.astro';
+import ProjectGrid from '../components/ProjectGrid.astro';
+import photo from '../assets/paolo.jpg';
+import { profile as p, news, getProjects } from '../lib/data';
+const projects = (await getProjects()).slice(0, 2);
+---
+<Base>
+  <section class="wrap hero">
+    <Image src={photo} alt={`Portrait of ${p.name}`} widths={[240, 480, 740]} sizes="(max-width: 48rem) 9rem, 24rem" loading="eager" />
+    <div class="who">
+      <h1>{p.name}</h1>
+      <p class="title">{p.title}</p>
+      <p class="intro">{p.intro}</p>
+      <p class="actions">
+        <a class="button main" href={`mailto:${p.email}`}>Email me</a>
+        <a class="button" href={p.cv}>Read my CV</a>
+        <a class="button" href={p.linkedin}>LinkedIn</a>
+        <a class="button" href={p.github}>GitHub</a>
+      </p>
+    </div>
+  </section>
+
+  <section class="band">
+    <div class="wrap work">
+      <Heart />
+      <div>
+        <h2>What I work on</h2>
+        <dl>{p.interests.map((i) => <div><dt>{i.title}</dt><dd>{i.text}</dd></div>)}</dl>
+      </div>
+    </div>
+  </section>
+
+  <section class="wrap block">
+    <div class="head"><h2>Selected projects</h2><a href="/projects/">All projects</a></div>
+    <ProjectGrid projects={projects} level="h3" />
+  </section>
+
+  <section class="wrap block two">
+    <div>
+      <h2>News</h2>
+      <ul class="rows">{news.slice(0, 5).map((n) => <li><span class="soft">{n.date}</span><span>{n.text}</span></li>)}</ul>
+    </div>
+    <div>
+      <h2>Education</h2>
+      <ul class="rows">{p.education.map((e) => <li><span class="soft">{e.years}</span><span><strong>{e.degree}</strong><br />{e.place}</span></li>)}</ul>
+    </div>
+  </section>
+</Base>
+<style>
+  .hero { display: grid; grid-template-columns: 1fr minmax(16rem, 24rem); gap: 2rem clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(2rem, 6vw, 4.5rem); }
+  .hero img { order: 2; width: 100%; height: auto; border-radius: 0.75rem; display: block; }
+  h1 { font-size: clamp(2.75rem, 7.5vw, 5.25rem); letter-spacing: -0.03em; line-height: 0.98; }
+  .title { font: 500 clamp(1.15rem, 2.4vw, 1.45rem)/1.3 var(--display); margin-top: 1.25rem; color: var(--accent); text-wrap: balance; }
+  .intro { font-size: clamp(1.08rem, 1.8vw, 1.2rem); margin-top: 1rem; max-width: 36rem; }
+  .actions { display: flex; flex-wrap: wrap; gap: 0.7rem; margin-top: 1.9rem; }
+  .band { background: var(--tint); }
+  .work { display: grid; grid-template-columns: minmax(0, 30rem) 1fr; gap: 2.5rem clamp(2rem, 6vw, 5rem); align-items: center; padding-block: clamp(3rem, 7vw, 5rem); }
+  dl { margin: 1.75rem 0 0; display: grid; gap: 1.4rem; }
+  dt { font: 600 1.2rem var(--display); }
+  dd { margin: 0.25rem 0 0; max-width: 32rem; }
+  .block { padding-top: clamp(3.5rem, 8vw, 6rem); }
+  .head { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem; margin-bottom: 1.75rem; }
+  .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 24rem), 1fr)); gap: 3rem; padding-bottom: clamp(4rem, 9vw, 7rem); }
+  .two .rows { margin-top: 1.25rem; }
+  .two li { display: grid; grid-template-columns: 6.8rem 1fr; gap: 1rem; padding-block: 0.95rem; }
+  .two strong { font-weight: 600; }
+  @media (max-width: 48rem) {
+    .hero, .work { grid-template-columns: minmax(0, 1fr); }
+    .hero img { order: 0; width: 9rem; }
+  }
+</style>

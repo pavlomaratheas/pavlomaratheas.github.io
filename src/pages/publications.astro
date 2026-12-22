@@ -1,0 +1,13 @@
+---
+import Base from '../layouts/Base.astro';
+import { getPublications } from '../lib/data';
+const pubs = await getPublications();
+---
+<Base title="Publications">
+  <div class="wrap page">
+    <div class="page-head"><h1>Publications</h1></div>
+    {pubs.length ? <ul class="rows">{pubs.map(({ data: d }) => <li><h2>{d.link ? <a href={d.link}>{d.title}</a> : d.title}</h2><p>{d.authors}</p><p class="soft">{d.venue}, {d.year}</p></li>)}</ul>
+      : <div class="empty"><p>There are no publications yet.</p></div>}
+  </div>
+</Base>
+<style>.rows > li { padding-block: 1.6rem; } h2 { font-size: 1.35rem; margin-bottom: 0.4rem; }</style>

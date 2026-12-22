@@ -1,0 +1,46 @@
+---
+import Base from '../../layouts/Base.astro';
+import { getNotes, formatDate, profile } from '../../lib/data';
+const notes = await getNotes();
+const text = (n) => [n.title, n.description, n.tags.join(' '), n.entry.body].join(' ').toLowerCase().replace(/\s+/g, ' ');
+---
+<Base title="Notes" description={`Study and research notes by ${profile.name}.`}>
+  <div class="wrap page">
+    <div class="page-head"><h1>Notes</h1><p>What I learn while studying deep learning, medical imaging and thrombosis.</p></div>
+    {notes.length ? (
+      <>
+        <label class="search"><span>Search the notes</span><input type="search" autocomplete="off" /></label>
+        <ul class="rows">
+          {notes.map((n) => (
+            <li data-text={text(n)}>
+              <p class="soft">{formatDate(n.date)}</p>
+              <div><h2><a href={`/notes/${n.slug}/`}>{n.title}</a></h2>{n.description && <p>{n.description}</p>}
+                {n.tags.length > 0 && <ul class="tags">{n.tags.map((t) => <li>{t}</li>)}</ul>}</div>
+            </li>
+          ))}
+        </ul>
+        <p class="none" role="status" hidden>No note contains these words. Try a shorter search.</p>
+      </>
+    ) : (
+      <div class="empty"><h2>No notes yet</h2><p>I will publish the first ones as my PhD gets going. Until then, you can read about <a href="/projects/">my projects</a>.</p></div>
+    )}
+  </div>
+</Base>
+<script>
+  const input = document.querySelector<HTMLInputElement>('.search input');
+  input?.addEventListener('input', () => {
+    const words = input.value.toLowerCase().split(/\s+/).filter(Boolean); let shown = 0;
+    document.querySelectorAll<HTMLElement>('[data-text]').forEach((li) => { li.hidden = !words.every((w) => li.dataset.text!.includes(w)); if (!li.hidden) shown++; });
+    document.querySelector<HTMLElement>('.none')!.hidden = shown > 0;
+  });
+</script>
+<style>
+  .search { display: grid; gap: 0.4rem; max-width: 26rem; margin-bottom: 2rem; }
+  .search input { font: inherit; color: inherit; background: var(--bg); border: 1px solid var(--soft); border-radius: 0.5rem; padding: 0.6rem 0.9rem; }
+  .rows > li { display: grid; grid-template-columns: 11rem 1fr; gap: 0.4rem 2.5rem; padding-block: 1.6rem; }
+  h2 { font-size: 1.45rem; margin-bottom: 0.35rem; }
+  .empty h2 { margin: 0; }
+  .rows .tags { margin-top: 0.4rem; }
+  .none { padding-block: 1.5rem; }
+  @media (max-width: 48rem) { .rows > li { grid-template-columns: 1fr; } }
+</style>

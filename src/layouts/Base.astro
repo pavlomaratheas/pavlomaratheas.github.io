@@ -1,0 +1,111 @@
+---
+import '@fontsource-variable/funnel-display';
+import '@fontsource-variable/funnel-sans';
+import '../styles/global.css';
+import { getImage } from 'astro:assets';
+import photo from '../assets/paolo.jpg';
+import { profile, getPublications } from '../lib/data';
+const { title, description = profile.intro } = Astro.props;
+const full = title ? `${title} | ${profile.name}` : `${profile.name}, ${profile.title.charAt(0).toLowerCase()}${profile.title.slice(1)}`;
+const url = new URL(Astro.url.pathname, Astro.site);
+const card = await getImage({ src: photo, width: 640, format: 'jpg' });
+const links = [['Experience', '/experience/'], ['Projects', '/projects/'], ['Talks', '/talks/'], ['Notes', '/notes/']];
+if ((await getPublications()).length) links.splice(2, 0, ['Publications', '/publications/']);
+const here = Astro.url.pathname;
+---
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={url} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={url} />
+    <meta property="og:type" content="website" />
+    <meta property="og:image" content={new URL(card.src, Astro.site)} />
+    <script is:inline>
+      (() => {
+        let t; try { t = localStorage.getItem('theme'); } catch {}
+        document.documentElement.dataset.theme = t || (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light');
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip" href="#content">Skip to content</a>
+    <header>
+      <div class="wrap bar">
+        <a class="home" href="/" aria-current={here === '/' ? 'page' : undefined}>{profile.name}</a>
+        <nav aria-label="Main">
+          {links.map(([label, href]) => <a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a>)}
+        </nav>
+        <button id="theme" type="button" aria-label="Switch to dark mode">
+          <svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true">
+            <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2" />
+            <path d="M12 3a9 9 0 0 1 0 18z" fill="currentColor" />
+          </svg>
+        </button>
+      </div>
+    </header>
+    <main id="content"><slot /></main>
+    <footer>
+      <div class="wrap foot">
+        <div class="eu">
+          <svg viewBox="0 0 54 36" width="66" height="44" role="img" aria-label="Flag of the European Union">
+            <rect width="54" height="36" fill="#003399" />
+            {Array.from({ length: 12 }, (_, i) => {
+              const a = (i * Math.PI) / 6, cx = 27 + 12 * Math.sin(a), cy = 18 - 12 * Math.cos(a);
+              const pts = Array.from({ length: 10 }, (_, k) => {
+                const r = k % 2 ? 0.764 : 2, b = (k * Math.PI) / 5;
+                return `${(cx + r * Math.sin(b)).toFixed(2)},${(cy - r * Math.cos(b)).toFixed(2)}`;
+              }).join(' ');
+              return <polygon points={pts} fill="#FFCC00" />;
+            })}
+          </svg>
+          <p><strong>Funded by the European Union.</strong> ThromboRisk is a Marie Skłodowska-Curie doctoral network, <a href="https://cordis.europa.eu/project/id/101227706">grant agreement No 101227706</a>. The views on this site are mine only and do not necessarily reflect those of the European Union.</p>
+        </div>
+        <p class="contact"><a href={`mailto:${profile.email}`}>Email</a><a href={profile.linkedin}>LinkedIn</a><a href={profile.github}>GitHub</a></p>
+      </div>
+    </footer>
+    <script>
+      const button = document.getElementById('theme')!, root = document.documentElement;
+      const label = () => button.setAttribute('aria-label', `Switch to ${root.dataset.theme === 'dark' ? 'light' : 'dark'} mode`);
+      label();
+      button.addEventListener('click', () => {
+        root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+        try { localStorage.setItem('theme', root.dataset.theme); } catch {}
+        label();
+      });
+    </script>
+  </body>
+</html>
+<style>
+  .skip { position: absolute; left: -99rem; }
+  .skip:focus { left: 1rem; top: 1rem; z-index: 9; background: var(--bg); padding: 0.75rem; }
+  header { position: sticky; top: 0; z-index: 5; background: var(--bg); border-bottom: 1px solid var(--line); }
+  .bar { display: flex; align-items: center; gap: 0 1.75rem; min-height: 4rem; }
+  .home { font: 600 1.15rem var(--display); color: var(--ink); text-decoration: none; margin-right: auto; }
+  nav { display: flex; gap: 1.75rem; }
+  nav a { color: var(--soft); text-decoration: none; padding-block: 0.6rem; border-bottom: 2px solid transparent; }
+  nav a:hover { color: var(--ink); }
+  nav a[aria-current] { color: var(--ink); border-color: var(--mark); }
+  #theme { width: 2.75rem; height: 2.75rem; display: grid; place-items: center; background: none; border: 0; color: var(--ink); cursor: pointer; border-radius: 50%; margin-right: -0.6rem; }
+  #theme:hover { background: var(--tint); }
+  #theme svg { transition: rotate 0.35s; }
+  :global([data-theme='dark']) #theme svg { rotate: 180deg; }
+  footer { border-top: 1px solid var(--line); padding-block: 2.25rem; font-size: 0.92rem; color: var(--soft); }
+  .foot { display: flex; justify-content: space-between; align-items: start; gap: 2rem 4rem; flex-wrap: wrap; }
+  .eu { display: flex; gap: 1.1rem; align-items: start; flex: 1 1 26rem; max-width: 42rem; }
+  .eu svg { flex: none; }
+  .contact { display: flex; gap: 1.5rem; }
+  @media (max-width: 42rem) {
+    .bar { flex-wrap: wrap; padding-top: 0.35rem; }
+    nav { order: 3; width: 100%; justify-content: space-between; gap: 0.35rem; font-size: clamp(0.88rem, 4vw, 1.0625rem); }
+    .eu { flex-basis: 100%; }
+    .contact a { padding-block: 0.6rem; }
+  }
+  @media (prefers-reduced-motion: reduce) { #theme svg { transition: none; } }
+</style>

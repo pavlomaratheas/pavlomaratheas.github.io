@@ -1,0 +1,85 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
+import { getTalks, formatDate } from '../../lib/data';
+export async function getStaticPaths() { return (await getTalks()).map((t) => ({ params: { slug: t.slug }, props: { t } })); }
+const { t } = Astro.props;
+const Content = t.entry ? (await render(t.entry)).Content : null;
+const pdf = `/talks/${t.slug}.pdf`;
+---
+<Base title={t.title} description={t.description ?? `Slides: ${t.title}`}>
+  <Article back="/talks/" backLabel="All talks" title={t.title} description={t.description} meta={[formatDate(t.date), t.event, t.location].filter(Boolean)}>
+    {t.file && (
+      <div class="deck" data-pdf={pdf} tabindex="0" aria-label="Slides. Use the left and right arrow keys to move.">
+        <div class="stage"><canvas></canvas><p class="status" role="status">Loading the slides…</p></div>
+        <div class="bar">
+          <button class="button" data-go="-1" disabled>Previous</button>
+          <button class="button" data-go="1" disabled>Next</button>
+          <span class="count soft"></span>
+          <span class="right"><button class="button" data-full hidden>Full screen</button><button class="button" data-copy>Copy link</button><a class="button main" href={pdf} download>Download PDF</a></span>
+        </div>
+      </div>
+    )}
+    {Content && <div class="prose"><Content /></div>}
+  </Article>
+</Base>
+<script>
+  import workerUrl from 'pdfjs-dist/legacy/build/pdf.worker.min.mjs?url';
+  const deck = document.querySelector<HTMLElement>('.deck');
+  if (deck) {
+    const $ = <T extends HTMLElement>(s: string) => deck.querySelector<T>(s)!;
+    const canvas = $<HTMLCanvasElement>('canvas'), status = $('.status'), count = $('.count'), stage = $('.stage');
+    const [prev, next] = deck.querySelectorAll<HTMLButtonElement>('[data-go]');
+    const full = $<HTMLButtonElement>('[data-full]'), copy = $<HTMLButtonElement>('[data-copy]');
+    copy.onclick = async () => {
+      try { await navigator.clipboard.writeText(location.href.split('#')[0]); copy.textContent = 'Link copied'; }
+      catch { copy.textContent = 'Copy the address bar'; }
+      setTimeout(() => (copy.textContent = 'Copy link'), 2000);
+    };
+    try {
+      const lib = await import('pdfjs-dist/legacy/build/pdf.min.mjs');
+      lib.GlobalWorkerOptions.workerSrc = workerUrl;
+      const doc = await lib.getDocument({ url: deck.dataset.pdf! }).promise;
+      let n = Math.min(Math.max(1, parseInt(location.hash.slice(1)) || 1), doc.numPages), job: any, turn = 0;
+      const show = async () => {
+        const mine = ++turn; job?.cancel();
+        prev.disabled = n <= 1; next.disabled = n >= doc.numPages; count.textContent = `Slide ${n} of ${doc.numPages}`;
+        const page = await doc.getPage(n); if (mine !== turn) return;
+        const base = page.getViewport({ scale: 1 }), box = document.fullscreenElement ? Math.min(innerWidth, (innerHeight - 80) * base.width / base.height) : stage.clientWidth;
+        const viewport = page.getViewport({ scale: (box / base.width) * Math.min(devicePixelRatio || 1, 2) });
+        const buffer = document.createElement('canvas'); buffer.width = viewport.width; buffer.height = viewport.height;
+        job = page.render({ canvas: buffer, viewport });
+        try { await job.promise; } catch { return; }
+        if (mine !== turn) return;
+        canvas.width = buffer.width; canvas.height = buffer.height; canvas.style.width = `${box}px`;
+        canvas.getContext('2d')!.drawImage(buffer, 0, 0); status.hidden = true;
+      };
+      const go = (d: number) => { const m = n + d; if (m >= 1 && m <= doc.numPages) { n = m; history.replaceState(null, '', `#${n}`); show(); } };
+      prev.onclick = () => go(-1); next.onclick = () => go(1);
+      deck.addEventListener('keydown', (e) => { if (e.key === 'ArrowRight') go(1); if (e.key === 'ArrowLeft') go(-1); });
+      let x = 0; stage.addEventListener('touchstart', (e) => (x = e.touches[0].clientX), { passive: true });
+      stage.addEventListener('touchend', (e) => { const dx = e.changedTouches[0].clientX - x; if (Math.abs(dx) > 50) go(dx < 0 ? 1 : -1); });
+      if (document.fullscreenEnabled) { full.hidden = false; full.onclick = () => (document.fullscreenElement ? document.exitFullscreen() : deck.requestFullscreen()); }
+      document.addEventListener('fullscreenchange', () => { full.textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen'; show(); });
+      let wait: any; addEventListener('resize', () => { clearTimeout(wait); wait = setTimeout(show, 150); });
+      await show();
+    } catch (error) {
+      console.error(error); status.hidden = false;
+      status.innerHTML = `The slides could not be shown here. <a href="${deck.dataset.pdf}">Open the PDF</a> instead.`;
+    }
+  }
+</script>
+<style>
+  .deck { margin-bottom: 3rem; }
+  .stage { border: 1px solid var(--line); background: var(--tint); border-radius: 0.75rem; overflow: hidden; display: grid; place-items: center; min-height: 12rem; }
+  .stage > * { grid-area: 1 / 1; }
+  .stage canvas { display: block; }
+  .bar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.6rem; margin-top: 0.8rem; }
+  .right { display: flex; flex-wrap: wrap; gap: 0.6rem; margin-left: auto; }
+  .count { margin-left: 0.5rem; }
+  .deck:fullscreen { background: var(--bg); display: flex; flex-direction: column; justify-content: center; padding-bottom: 0.5rem; }
+  .deck:fullscreen .stage { border-radius: 0; background: none; }
+  .deck:fullscreen .bar { padding-inline: 1rem; }
+  @media (max-width: 48rem) { .right { margin-left: 0; } }
+</style>

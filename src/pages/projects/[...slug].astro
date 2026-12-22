@@ -1,0 +1,14 @@
+---
+import { render } from 'astro:content';
+import Base from '../../layouts/Base.astro';
+import Article from '../../components/Article.astro';
+import { getProjects } from '../../lib/data';
+export async function getStaticPaths() { return (await getProjects()).map((p) => ({ params: { slug: p.id }, props: { p } })); }
+const { p } = Astro.props, d = p.data;
+const { Content } = await render(p);
+---
+<Base title={d.title} description={d.summary}>
+  <Article back="/projects/" backLabel="All projects" title={d.title} description={d.summary} meta={[d.year, ...d.tags].filter(Boolean)}>
+    <div class="prose"><Content />{d.repo && <p><a class="button main" href={d.repo}>See the code on GitHub</a></p>}</div>
+  </Article>
+</Base>
